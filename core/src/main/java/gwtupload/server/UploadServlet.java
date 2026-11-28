@@ -191,7 +191,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 		{
 			return null;
 		}
-
 		FileItem item = findItemByFieldName(sessionFiles, parameter);
 		if (item == null)
 		{
@@ -201,7 +200,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 		{
 			return item;
 		}
-
 		return null;
 	}
 
@@ -271,8 +269,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 	/**
 	 * Return the list of FileItems stored in session under the session key.
 	 */
-	// FIXME(manolo): Not sure about the convenience of this and
-	// sessionFilesKey.
 	public List<FileItem> getMySessionFileItems(HttpServletRequest request)
 	{
 		return getSessionFileItems(request, getSessionFilesKey(request));
@@ -281,7 +277,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 	/**
 	 * Return the most recent list of FileItems received
 	 */
-	@SuppressWarnings("unchecked")
 	public static List<FileItem> getLastReceivedFileItems(HttpServletRequest request, String sessionLastFilesKey)
 	{
 		return (List<FileItem>) request.getSession().getAttribute(sessionLastFilesKey);
@@ -317,9 +312,7 @@ public class UploadServlet extends HttpServlet implements Servlet
 	public static String getMessage(String key, Object... pars)
 	{
 		Locale loc = getThreadLocalRequest() == null || getThreadLocalRequest().getLocale() == null ? new Locale("en") : getThreadLocalRequest().getLocale();
-
 		ResourceBundle res = ResourceBundle.getBundle(UploadServlet.class.getName(), loc);
-
 		String msg = res.getString(key);
 		return new MessageFormat(msg, loc).format(pars);
 	}
@@ -416,7 +409,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 	protected static FileItem removeUploadedFile(HttpServletRequest request, HttpServletResponse response) throws IOException
 	{
 		String parameter = request.getParameter(UConsts.PARAM_REMOVE);
-
 		FileItem item = findFileItem(getSessionFileItems(request), parameter);
 		if (item != null)
 		{
@@ -427,7 +419,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 		{
 			logger.info("UPLOAD-SERVLET (" + request.getSession().getId() + ") removeUploadedFile: " + parameter + " not in session.");
 		}
-
 		renderXmlResponse(request, response, XML_DELETED_TRUE);
 		return item;
 	}
@@ -632,7 +623,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 	public void init(ServletConfig config) throws ServletException
 	{
 		super.init(config);
-
 		String size = getInitParameter("maxSize");
 		if (size != null)
 		{
@@ -656,7 +646,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 			{
 			}
 		}
-
 		String slow = getInitParameter("slowUploads");
 		if (slow != null)
 		{
@@ -675,7 +664,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 				}
 			}
 		}
-
 		String timeout = getInitParameter("noDataTimeout");
 		if (timeout != null)
 		{
@@ -687,7 +675,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 			{
 			}
 		}
-
 		String appe = getInitParameter("appEngine");
 		if (appe != null)
 		{
@@ -697,13 +684,11 @@ public class UploadServlet extends HttpServlet implements Servlet
 		{
 			appEngine = isAppEngine();
 		}
-
 		String cors = getInitParameter("corsDomainsRegex");
 		if (cors != null)
 		{
 			corsDomainsRegex = cors;
 		}
-
 		logger.info("UPLOAD-SERVLET init: maxSize=" + maxSize + ", slowUploads=" + slow + ", isAppEngine=" + isAppEngine() + ", corsRegex=" + corsDomainsRegex);
 	}
 
@@ -920,7 +905,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 		Map<String, String> item = new HashMap<String, String>();
 		item.put(TAG_VALUE, "" + i.getString());
 		item.put(TAG_FIELD, "" + i.getFieldName());
-
 		Map<String, String> param = new HashMap<String, String>();
 		param.put(TAG_PARAM, statusToString(item));
 		return statusToString(param);
@@ -938,7 +922,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 			String k = ((HasKey) i).getKeyString();
 			item.put(TAG_KEY, k);
 		}
-
 		Map<String, String> file = new HashMap<String, String>();
 		file.put(TAG_FILE, statusToString(item));
 		return statusToString(file);
@@ -981,7 +964,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 			return UploadListener.current(request);
 		}
 	}
-
 	/**
 	 * Override this method if you want to implement a different ItemFactory.
 	 *
@@ -1101,9 +1083,7 @@ public class UploadServlet extends HttpServlet implements Servlet
 	protected String parsePostRequest(HttpServletRequest request, HttpServletResponse response)
 	{
 		HttpSession session = request.getSession();
-
 		logger.debug("UPLOAD-SERVLET (" + session.getId() + ") new upload request received.");
-
 		AbstractUploadListener listener = getCurrentListener(request);
 		if (listener != null)
 		{
@@ -1118,26 +1098,21 @@ public class UploadServlet extends HttpServlet implements Servlet
 				return error;
 			}
 		}
-
 		// Create a file upload progress listener, and put it in the user
 		// session,
 		// so the browser can use ajax to query status of the upload process
 		listener = createNewListener(request);
-
 		List<FileItem> uploadedItems;
 		try
 		{
-
 			// Call to a method which the user can override
 			checkRequest(request);
-
 			// Create the factory used for uploading files,
 			FileItemFactory factory = getFileItemFactory(getContentLength(request));
 			JakartaServletFileUpload uploader = new JakartaServletFileUpload(factory);
 			uploader.setSizeMax(maxSize);
 			uploader.setFileSizeMax(maxFileSize);
 			uploader.setProgressListener(listener);
-
 			// Receive the files
 			logger.error("UPLOAD-SERVLET (" + session.getId() + ") parsing HTTP POST request ");
 			uploadedItems = uploader.parseRequest(request);
@@ -1150,7 +1125,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 			{
 				sessionFiles = new ArrayList<FileItem>();
 			}
-
 			String error = "";
 			if (uploadedItems.size() > 0)
 			{
@@ -1171,7 +1145,6 @@ public class UploadServlet extends HttpServlet implements Servlet
 					error += getMessage("no_data");
 				}
 			return error.length() > 0 ? error : null;
-
 			// So much silly questions in the list about this issue.
 		}
 		catch (LinkageError e)
